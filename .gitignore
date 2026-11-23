@@ -26,6 +26,7 @@ docker/executableImage/resources/NebulaStream*.deb
 
 # Python virtual environment
 venv
+.env
 
 # Rust target dir
 target/
