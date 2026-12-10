@@ -33,6 +33,24 @@ void LocalStatisticsCatalog::setOperatorStatistics(QueryId queryId, OperatorId o
     statistics[queryId][operatorId] = value;
 }
 
+void LocalStatisticsCatalog::addPipelineStatistics(PipelineId pipelineId, int64_t value)
+{
+    auto pipeline = pipelineStatistics.wlock();
+
+    if (auto itr = pipeline->find(pipelineId); itr != pipeline->end())
+    {
+        itr->second += value;
+        NES_DEBUG(
+                    "pipelineStatistic. pipelineId: {}, processedTuplesDelta: {}, total: {}",
+                    pipelineId,
+                    value,
+                    itr->second);
+    } else
+    {
+        pipeline->emplace(pipelineId, value);
+    }
+}
+
 std::optional<int64_t> LocalStatisticsCatalog::getOperatorStatistics(QueryId queryId, OperatorId operatorId) const
 {
     if (auto queryIter = statistics.find(queryId); queryIter != statistics.end())

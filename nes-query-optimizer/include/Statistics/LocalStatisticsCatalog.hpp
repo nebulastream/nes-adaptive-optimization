@@ -28,8 +28,11 @@ public:
     std::optional<int64_t> getOperatorStatistics(QueryId queryId, OperatorId operatorId) const;
     void setOperatorStatistics(QueryId queryId, OperatorId operatorId, int64_t value);
 
+    void addPipelineStatistics(PipelineId pipelineId, int64_t value);
+
 private:
     std::unordered_map<QueryId, std::unordered_map<OperatorId, int64_t>> statistics;
+    folly::Synchronized<std::unordered_map<PipelineId, size_t>> pipelineStatistics;
 };
 
 }

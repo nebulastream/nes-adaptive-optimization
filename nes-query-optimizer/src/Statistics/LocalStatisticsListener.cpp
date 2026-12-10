@@ -63,22 +63,7 @@ void LocalStatisticsListener::run(const std::stop_token& stopToken)
         if (std::holds_alternative<TaskExecutionComplete>(event))
         {
             auto taskExecutionComplete = std::get<TaskExecutionComplete>(event);
-
-            auto statistics = pipelineStatistics.wlock();
-
-            if (auto itr = statistics->find(taskExecutionComplete.pipelineId); itr != statistics->end())
-            {
-                itr->second += taskExecutionComplete.numberOfTuples;
-                NES_DEBUG(
-                    "pipelineStatistic. pipelineId: {}, processedTuplesDelta: {}, total: {}",
-                    taskExecutionComplete.pipelineId,
-                    taskExecutionComplete.numberOfTuples,
-                    itr->second);
-            }
-            else
-            {
-                statistics->emplace(taskExecutionComplete.pipelineId, taskExecutionComplete.numberOfTuples);
-            }
+            catalog->addPipelineStatistics(taskExecutionComplete.pipelineId, taskExecutionComplete.numberOfTuples);
         }
     }
 }
