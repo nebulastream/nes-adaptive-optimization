@@ -19,10 +19,10 @@
 #include <typeindex>
 #include <typeinfo>
 
+#include <Statistics/LocalStatisticsCatalog.hpp>
 #include <Plans/LogicalPlan.hpp>
 #include <Rules/DynamicRule.hpp>
 #include <Rules/Rule.hpp>
-#include <LocalStatisticsCatalog.hpp>
 
 namespace NES
 {

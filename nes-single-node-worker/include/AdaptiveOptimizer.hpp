@@ -14,9 +14,9 @@
 
 #pragma once
 
+#include <Statistics/LocalStatisticsCatalog.hpp>
 #include <Rules/RuleManager.hpp>
 #include <Runtime/NodeEngine.hpp>
-#include <LocalStatisticsCatalog.hpp>
 
 namespace NES
 {

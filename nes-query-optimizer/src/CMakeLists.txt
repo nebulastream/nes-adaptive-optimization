@@ -17,7 +17,6 @@ add_subdirectory(Rules)
 add_subdirectory(Statistics)
 
 add_source_files(nes-query-optimizer
-        LocalStatisticsCatalog.cpp
         QueryOptimizer.cpp
         NetworkTopology.cpp
         PlanRewriteUtils.cpp
