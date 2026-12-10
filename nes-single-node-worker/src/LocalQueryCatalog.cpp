@@ -13,6 +13,7 @@
 */
 
 #include <LocalQueryCatalog.hpp>
+#include <utility>
 
 namespace NES
 {
@@ -25,55 +26,6 @@ std::expected<LogicalPlan, Exception> LocalQueryCatalog::getLogicalPlan(QueryId 
     return std::unexpected{QueryNotFound()};
 }
 
-std::expected<LogicalPlan, Exception> LocalQueryCatalog::getLogicalPlan(LocalQueryId localId) const
-{
-    std::vector<QueryId> queryIds;
-
-    for (auto id : getAllQueryIds())
-    {
-        if (id.getLocalQueryId() == localId)
-        {
-            queryIds.push_back(id);
-        }
-    }
-
-    if (queryIds.empty())
-    {
-        return std::unexpected{QueryNotFound("No query with given local id ({}) found", localId)};
-    }
-
-    if (queryIds.size() > 1)
-    {
-        return std::unexpected{QueryNotFound("Multiple Queries with same localId: {}", fmt::join(queryIds, ","))};
-    }
-
-    return getLogicalPlan(queryIds.front());
-}
-
-std::expected<LogicalPlan, Exception> LocalQueryCatalog::getLogicalPlan(std::string localIdPrefix) const
-{
-    std::vector<QueryId> queryIds;
-
-    for (auto id : getAllQueryIds())
-    {
-        if (id.getLocalQueryId().getRawValue().starts_with(localIdPrefix))
-        {
-            queryIds.push_back(id);
-        }
-    }
-
-    if (queryIds.empty())
-    {
-        return std::unexpected{QueryNotFound("No query with given prefix ({}) found", localIdPrefix)};
-    }
-
-    if (queryIds.size() > 1)
-    {
-        return std::unexpected{QueryNotFound("Multiple queries with same prefix (): {}", localIdPrefix, fmt::join(queryIds, ","))};
-    }
-
-    return getLogicalPlan(queryIds.front());
-}
 
 void LocalQueryCatalog::addQuery(QueryId id, LogicalPlan logicalPlan)
 {
@@ -84,7 +36,7 @@ std::expected<void, Exception> LocalQueryCatalog::updateQuery(QueryId id, Logica
 {
     if (auto itr = this->data.find(id); itr != this->data.end())
     {
-        itr->second = logicalPlan;
+        itr->second = std::move(logicalPlan);
         return {};
     }
     return std::unexpected{QueryNotFound()};

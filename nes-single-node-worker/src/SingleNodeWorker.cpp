@@ -171,14 +171,14 @@ std::expected<void, Exception> SingleNodeWorker::adaptiveOptimization() noexcept
 }
 
 std::expected<void, Exception>
-SingleNodeWorker::updateStatistics(std::string localQueryIdPrefix, uint64_t operatorId, int64_t value) noexcept
+SingleNodeWorker::updateStatistics(int64_t queryId, uint64_t operatorId, int64_t value) noexcept
 {
     CPPTRACE_TRY
     {
-        NES_INFO("UpdateStatistics request localQueryIdPrefix: {}, operatorId: {}, value: {}", localQueryIdPrefix, operatorId, value);
+        NES_INFO("UpdateStatistics request queryId: {}, operatorId: {}, value: {}", queryId, operatorId, value);
 
 
-        auto result = localQueryCatalog.getLogicalPlan(localQueryIdPrefix);
+        auto result = localQueryCatalog.getLogicalPlan(QueryId(queryId));
 
 
         if (result.has_value())
@@ -187,7 +187,7 @@ SingleNodeWorker::updateStatistics(std::string localQueryIdPrefix, uint64_t oper
         }
         else
         {
-            NES_DEBUG("Could not detect query with prefix {}: {}", localQueryIdPrefix, result.error());
+            NES_DEBUG("Could not detect query with id {}: {}", queryId, result.error());
         }
     }
     CPPTRACE_CATCH(...)

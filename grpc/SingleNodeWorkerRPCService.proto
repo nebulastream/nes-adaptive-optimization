@@ -111,7 +111,7 @@ message AdaptiveOptimizationResponse {
 
 
 message MockStatisticsRequest {
-  string localQueryIdPrefix = 1;
+  uint64 queryId = 1;
   uint64 operatorId = 2;
   int64 value = 3;
 }

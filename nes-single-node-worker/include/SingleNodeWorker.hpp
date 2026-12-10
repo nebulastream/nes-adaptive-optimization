@@ -79,7 +79,7 @@ public:
 
     std::expected<void, Exception> adaptiveOptimization() noexcept;
 
-    std::expected<void, Exception> updateStatistics(std::string localQueryIdPrefix, uint64_t operatorId, int64_t value) noexcept;
+    std::expected<void, Exception> updateStatistics(int64_t queryId, uint64_t operatorId, int64_t value) noexcept;
 
     /// Summary structure for query.
     [[nodiscard]] std::expected<LocalQueryStatusSnapshot, Exception> getQueryStatus(QueryId queryId) const noexcept;

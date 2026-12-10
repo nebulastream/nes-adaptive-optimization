@@ -24,9 +24,6 @@ public:
     LocalQueryCatalog() = default;
 
     std::expected<LogicalPlan, Exception> getLogicalPlan(QueryId id) const;
-    std::expected<LogicalPlan, Exception> getLogicalPlan(LocalQueryId localId) const;
-    std::expected<LogicalPlan, Exception> getLogicalPlan(std::string localIdPrefix) const;
-
 
     void addQuery(QueryId id, LogicalPlan logicalPlan);
     std::expected<void, Exception> updateQuery(QueryId id, LogicalPlan logicalPlan);
