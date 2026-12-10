@@ -537,14 +537,16 @@ bool ThreadPool::WorkerThread::operator()(WorkTask& task) const
             }
 
         );
+
+        auto numberOfTuples = task.buf.getNumberOfTuples();
         pool.statistic->onEvent(
-            TaskExecutionStart{WorkerThread::id, pipeline->queryId, pipeline->id, taskId, task.buf.getNumberOfTuples()});
+            TaskExecutionStart{WorkerThread::id, pipeline->queryId, pipeline->id, taskId, numberOfTuples});
         pipeline->stage->execute(task.buf, pec);
 
         if (requiresTaskRepetition)
         {
             auto [repeatedBuffer, duration] = std::move(requiresTaskRepetition).value();
-            const auto numberOfTuples = repeatedBuffer.getNumberOfTuples();
+            const auto numberOfRepeatedTuples = repeatedBuffer.getNumberOfTuples();
             auto repeated = WorkTask(pipeline->queryId, pipeline->id, pipeline, std::move(repeatedBuffer), std::move(task.callback));
             /// The repeated task completes in place of this one
             repeated.countedInPipeline = std::exchange(task.countedInPipeline, false);
@@ -557,10 +559,10 @@ bool ThreadPool::WorkerThread::operator()(WorkTask& task) const
             {
                 pool.addInternalTask(std::move(repeatedTask));
             }
-            pool.statistic->onEvent(TaskEmit{id, pipeline->queryId, pipeline->id, pipeline->id, taskId, numberOfTuples});
+            pool.statistic->onEvent(TaskEmit{id, pipeline->queryId, pipeline->id, pipeline->id, taskId, numberOfRepeatedTuples});
         }
 
-        pool.statistic->onEvent(TaskExecutionComplete{WorkerThread::id, pipeline->queryId, pipeline->id, taskId});
+        pool.statistic->onEvent(TaskExecutionComplete{WorkerThread::id, pipeline->queryId, pipeline->id, taskId, numberOfTuples});
         return true;
     }
 
