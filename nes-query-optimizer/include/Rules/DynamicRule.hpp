@@ -14,8 +14,8 @@
 
 #pragma once
 
+#include <Statistics/LocalStatisticsCatalog.hpp>
 #include <Util/DynamicBase.hpp>
-#include <LocalStatisticsCatalog.hpp>
 
 namespace NES
 {

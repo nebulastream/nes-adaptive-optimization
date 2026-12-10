@@ -66,8 +66,14 @@ struct TaskEmit : EventBase
 
 struct TaskExecutionComplete : EventBase
 {
-    TaskExecutionComplete(WorkerThreadId threadId, QueryId queryId, PipelineId pipelineId, TaskId taskId)
-        : EventBase(threadId, queryId), pipelineId(pipelineId), taskId(taskId)
+    TaskExecutionComplete(
+        WorkerThreadId threadId,
+        QueryId queryId,
+        PipelineId pipelineId,
+        TaskId taskId,
+        ChronoClock::time_point start,
+        size_t numberOfTuples)
+        : EventBase(threadId, queryId), pipelineId(pipelineId), taskId(taskId), start(start), numberOfTuples(numberOfTuples)
     {
     }
 
@@ -76,6 +82,8 @@ struct TaskExecutionComplete : EventBase
 
     PipelineId pipelineId = INVALID<PipelineId>;
     TaskId taskId = INVALID<TaskId>;
+    ChronoClock::time_point start;
+    size_t numberOfTuples{};
 };
 
 struct TaskExpired : EventBase

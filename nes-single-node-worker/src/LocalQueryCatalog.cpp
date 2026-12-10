@@ -13,6 +13,7 @@
 */
 
 #include <LocalQueryCatalog.hpp>
+
 #include <utility>
 
 namespace NES
@@ -25,7 +26,6 @@ std::expected<LogicalPlan, Exception> LocalQueryCatalog::getLogicalPlan(QueryId 
     }
     return std::unexpected{QueryNotFound()};
 }
-
 
 void LocalQueryCatalog::addQuery(QueryId id, LogicalPlan logicalPlan)
 {

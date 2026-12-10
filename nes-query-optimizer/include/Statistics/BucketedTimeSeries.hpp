@@ -14,22 +14,35 @@
 
 #pragma once
 
-#include <Rules/RuleManager.hpp>
-#include <Runtime/NodeEngine.hpp>
+#include <cstdint>
+#include <vector>
+
+#include <folly/Synchronized.h>
 
 namespace NES
 {
-
-class LocalStatisticsCatalog
+class BucketedTimeSeries
 {
 public:
-    LocalStatisticsCatalog();
+    BucketedTimeSeries(uint64_t bucketSize, uint64_t bucketCount);
 
-    std::optional<int64_t> getOperatorStatistics(QueryId queryId, OperatorId operatorId) const;
-    void setOperatorStatistics(QueryId queryId, OperatorId operatorId, int64_t value);
+    void addValue(uint64_t ts, uint64_t value);
+
+    [[nodiscard]] std::vector<uint64_t> getValues() const;
+    [[nodiscard]] std::string toString() const;
+
 
 private:
-    std::unordered_map<QueryId, std::unordered_map<OperatorId, int64_t>> statistics;
-};
+    struct State
+    {
+        std::vector<uint64_t> values;
+        uint64_t offset = 0;
+        uint64_t start = 0;
+        uint64_t end = 0;
+    };
 
+    folly::Synchronized<State> state;
+    uint64_t bucketSize;
+    uint64_t bucketCount;
+};
 }

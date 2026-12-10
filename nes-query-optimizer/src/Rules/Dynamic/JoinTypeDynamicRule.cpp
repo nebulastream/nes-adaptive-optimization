@@ -26,14 +26,17 @@ namespace
 
 
 LogicalOperator
-replaceJoin(const QueryId& queryId, TypedLogicalOperator<JoinLogicalOperator> join, const LocalStatisticsCatalog& statistics)
+replaceJoin(const QueryId& /*queryId*/, TypedLogicalOperator<JoinLogicalOperator> join, const LocalStatisticsCatalog& /*statistics*/)
 {
     INVARIANT(join.getChildren().size() == 2, "A join must have exactly two children");
     auto left = join.getChildren().at(0);
     auto right = join.getChildren().at(1);
 
-    auto leftStatsOpt = statistics.getOperatorStatistics(queryId, left.getId());
-    auto rightStatsOpt = statistics.getOperatorStatistics(queryId, right.getId());
+    /// auto leftStatsOpt = statistics.getOperatorStatistics(queryId, left.getId());
+    /// auto rightStatsOpt = statistics.getOperatorStatistics(queryId, right.getId());
+
+    auto leftStatsOpt = std::make_optional<int64_t>(0);
+    auto rightStatsOpt = std::make_optional<int64_t>(0);
 
 
     if (leftStatsOpt && rightStatsOpt)

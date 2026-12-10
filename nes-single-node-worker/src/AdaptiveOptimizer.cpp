@@ -18,8 +18,8 @@
 #include <Rules/Static/DecideFieldMappings.hpp>
 #include <Rules/Static/DecideFieldOrder.hpp>
 #include <Rules/Static/DecideMemoryLayoutRule.hpp>
+#include <Statistics/LocalStatisticsCatalog.hpp>
 #include <fmt/format.h>
-#include <LocalStatisticsCatalog.hpp>
 
 namespace NES
 {

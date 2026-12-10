@@ -22,12 +22,14 @@
 #include <string>
 #include <utility>
 #include <unistd.h>
+
 #include <Identifiers/Identifiers.hpp>
 #include <Identifiers/NESStrongType.hpp>
 #include <Identifiers/NESStrongTypeFormat.hpp>
 #include <Listeners/QueryLog.hpp>
 #include <Plans/LogicalPlan.hpp>
 #include <Runtime/NodeEngineBuilder.hpp>
+#include <Statistics/LocalStatisticsListener.hpp>
 
 #include <Util/DumpMode.hpp>
 #include <Util/Logger/Logger.hpp>
@@ -68,10 +70,15 @@ SingleNodeWorker::SingleNodeWorker(const SingleNodeWorkerConfiguration& configur
         listener->addListener(googleTracePrinter);
     }
 
+
     nodeEngine = NodeEngineBuilder(configuration.workerConfiguration, copyPtr(listener)).build(host);
     compiler = std::make_unique<QueryCompilation::QueryCompiler>(configuration.workerConfiguration.defaultQueryExecution);
     adaptiveOptimizer = std::make_unique<AdaptiveOptimizer>();
     localStatisticsCatalog = std::make_shared<LocalStatisticsCatalog>();
+
+    auto localStatisticsListener = LocalStatisticsListener::create(copyPtr(localStatisticsCatalog));
+    listener->addListener(localStatisticsListener);
+
 
     if (!configuration.dataAddress.empty())
     {
@@ -170,31 +177,9 @@ std::expected<void, Exception> SingleNodeWorker::adaptiveOptimization() noexcept
     return {};
 }
 
-std::expected<void, Exception>
-SingleNodeWorker::updateStatistics(int64_t queryId, uint64_t operatorId, int64_t value) noexcept
+std::expected<void, Exception> SingleNodeWorker::updateStatistics(int64_t queryId, uint64_t operatorId, int64_t value) noexcept
 {
-    CPPTRACE_TRY
-    {
-        NES_INFO("UpdateStatistics request queryId: {}, operatorId: {}, value: {}", queryId, operatorId, value);
-
-
-        auto result = localQueryCatalog.getLogicalPlan(QueryId(queryId));
-
-
-        if (result.has_value())
-        {
-            localStatisticsCatalog->setOperatorStatistics(result.value().getQueryId(), OperatorId{operatorId}, value);
-        }
-        else
-        {
-            NES_DEBUG("Could not detect query with id {}: {}", queryId, result.error());
-        }
-    }
-    CPPTRACE_CATCH(...)
-    {
-        return std::unexpected{wrapExternalException()};
-    }
-
+    NES_DEBUG("queryId {}, operatorId {}, value: {} ", queryId, operatorId, value);
     return {};
 }
 

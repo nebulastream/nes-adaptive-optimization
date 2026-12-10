@@ -16,7 +16,7 @@
 
 #include <Rules/RuleManager.hpp>
 #include <Runtime/NodeEngine.hpp>
-#include <LocalStatisticsCatalog.hpp>
+#include <Statistics/LocalStatisticsCatalog.hpp>
 
 namespace NES
 {

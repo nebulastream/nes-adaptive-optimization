@@ -14,8 +14,10 @@
 
 #pragma once
 
+#include <Plans/LogicalPlan.hpp>
 #include <Rules/DynamicRule.hpp>
-#include <LocalStatisticsCatalog.hpp>
+#include <Rules/Rule.hpp>
+#include <Statistics/LocalStatisticsCatalog.hpp>
 
 namespace NES
 {

@@ -22,7 +22,7 @@
 #include <Plans/LogicalPlan.hpp>
 #include <Rules/DynamicRule.hpp>
 #include <Rules/Rule.hpp>
-#include <LocalStatisticsCatalog.hpp>
+#include <Statistics/LocalStatisticsCatalog.hpp>
 
 namespace NES
 {
