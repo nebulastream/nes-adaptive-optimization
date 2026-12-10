@@ -14,6 +14,7 @@ add_subdirectory(Phases)
 add_subdirectory(Placement)
 add_subdirectory(Traits)
 add_subdirectory(Rules)
+add_subdirectory(Statistics)
 
 add_source_files(nes-query-optimizer
         LocalStatisticsCatalog.cpp

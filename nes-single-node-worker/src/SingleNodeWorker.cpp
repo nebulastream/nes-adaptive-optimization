@@ -22,12 +22,14 @@
 #include <string>
 #include <utility>
 #include <unistd.h>
+
 #include <Identifiers/Identifiers.hpp>
 #include <Identifiers/NESStrongType.hpp>
 #include <Identifiers/NESStrongTypeFormat.hpp>
 #include <Listeners/QueryLog.hpp>
 #include <Plans/LogicalPlan.hpp>
 #include <Runtime/NodeEngineBuilder.hpp>
+#include "Statistics/LocalStatisticsListener.hpp"
 
 #include <Util/DumpMode.hpp>
 #include <Util/Logger/Logger.hpp>
@@ -68,10 +70,12 @@ SingleNodeWorker::SingleNodeWorker(const SingleNodeWorkerConfiguration& configur
         listener->addListener(googleTracePrinter);
     }
 
+    auto localStatisticsListener = LocalStatisticsListener::create();
+    listener->addListener(localStatisticsListener);
     nodeEngine = NodeEngineBuilder(configuration.workerConfiguration, copyPtr(listener)).build(host);
     compiler = std::make_unique<QueryCompilation::QueryCompiler>(configuration.workerConfiguration.defaultQueryExecution);
     adaptiveOptimizer = std::make_unique<AdaptiveOptimizer>();
-    localStatisticsCatalog = std::make_shared<LocalStatisticsCatalog>();
+    localStatisticsCatalog = std::make_shared<LocalStatisticsCatalog>(localStatisticsListener);
 
     if (!configuration.dataAddress.empty())
     {

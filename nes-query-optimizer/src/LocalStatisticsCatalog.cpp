@@ -12,12 +12,13 @@
     limitations under the License.
 */
 
+#include <utility>
 #include <LocalStatisticsCatalog.hpp>
 
 namespace NES
 {
 
-LocalStatisticsCatalog::LocalStatisticsCatalog()
+LocalStatisticsCatalog::LocalStatisticsCatalog(std::shared_ptr<LocalStatisticsListener> listener) : listener(std::move(listener))
 {
     statistics.clear();
 }
