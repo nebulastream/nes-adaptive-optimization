@@ -18,7 +18,7 @@
 namespace NES
 {
 
-LocalStatisticsCatalog::LocalStatisticsCatalog(std::shared_ptr<LocalStatisticsListener> listener) : listener(std::move(listener))
+LocalStatisticsCatalog::LocalStatisticsCatalog()
 {
     statistics.clear();
 }

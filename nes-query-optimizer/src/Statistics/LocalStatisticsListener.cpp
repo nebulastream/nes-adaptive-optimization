@@ -14,18 +14,17 @@ Licensed under the Apache License, Version 2.0 (the "License");
 
 #include <Statistics/LocalStatisticsListener.hpp>
 
+#include <Statistics/LocalStatisticsCatalog.hpp>
+#include <Util/Pointers.hpp>
 #include <ErrorHandling.hpp>
-
-#include "PipelineExecutionContext.hpp"
 
 namespace NES
 {
 constexpr uint64_t READ_RETRY_MS = 100;
 
-std::shared_ptr<LocalStatisticsListener> LocalStatisticsListener::create()
+std::shared_ptr<LocalStatisticsListener> LocalStatisticsListener::create(SharedPtr<LocalStatisticsCatalog> catalog)
 {
-    auto listener = std::shared_ptr<LocalStatisticsListener>(new LocalStatisticsListener());
-
+    auto listener = std::shared_ptr<LocalStatisticsListener>(new LocalStatisticsListener(std::move(catalog)));
     listener->start();
     return listener;
 }
@@ -36,6 +35,10 @@ void LocalStatisticsListener::onEvent(Event event)
     {
         NES_DEBUG("LocalStatisticsListener queue is full");
     }
+}
+
+LocalStatisticsListener::LocalStatisticsListener(SharedPtr<LocalStatisticsCatalog> catalog) : catalog(std::move(catalog))
+{
 }
 
 void LocalStatisticsListener::onEvent(SystemEvent /*event*/)

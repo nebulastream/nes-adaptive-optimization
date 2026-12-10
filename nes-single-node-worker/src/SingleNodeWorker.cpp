@@ -70,12 +70,15 @@ SingleNodeWorker::SingleNodeWorker(const SingleNodeWorkerConfiguration& configur
         listener->addListener(googleTracePrinter);
     }
 
-    auto localStatisticsListener = LocalStatisticsListener::create();
-    listener->addListener(localStatisticsListener);
+
     nodeEngine = NodeEngineBuilder(configuration.workerConfiguration, copyPtr(listener)).build(host);
     compiler = std::make_unique<QueryCompilation::QueryCompiler>(configuration.workerConfiguration.defaultQueryExecution);
     adaptiveOptimizer = std::make_unique<AdaptiveOptimizer>();
-    localStatisticsCatalog = std::make_shared<LocalStatisticsCatalog>(localStatisticsListener);
+    localStatisticsCatalog = std::make_shared<LocalStatisticsCatalog>();
+
+    auto localStatisticsListener = LocalStatisticsListener::create(copyPtr(localStatisticsCatalog));
+    listener->addListener(localStatisticsListener);
+
 
     if (!configuration.dataAddress.empty())
     {

@@ -19,19 +19,17 @@
 
 namespace NES
 {
-class LocalStatisticsListener;
 
 class LocalStatisticsCatalog
 {
 public:
-    LocalStatisticsCatalog(std::shared_ptr<LocalStatisticsListener> listener);
+    LocalStatisticsCatalog();
 
     std::optional<int64_t> getOperatorStatistics(QueryId queryId, OperatorId operatorId) const;
     void setOperatorStatistics(QueryId queryId, OperatorId operatorId, int64_t value);
 
 private:
     std::unordered_map<QueryId, std::unordered_map<OperatorId, int64_t>> statistics;
-    std::shared_ptr<LocalStatisticsListener> listener;
 };
 
 }

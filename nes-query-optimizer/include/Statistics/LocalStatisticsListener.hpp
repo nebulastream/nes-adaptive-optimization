@@ -14,30 +14,32 @@
 
 #pragma once
 
-#include <Listeners/StatisticListener.hpp>
-
 #include <folly/MPMCQueue.h>
 #include <folly/Synchronized.h>
 
+#include <Listeners/StatisticListener.hpp>
+#include <Util/Pointers.hpp>
 #include <Thread.hpp>
+#include <Statistics/LocalStatisticsCatalog.hpp>
 
 namespace NES
 {
 class LocalStatisticsListener final : public StatisticListener
 {
 public:
-    static std::shared_ptr<LocalStatisticsListener> create();
+    static std::shared_ptr<LocalStatisticsListener> create(SharedPtr<LocalStatisticsCatalog> catalog);
 
     void onEvent(SystemEvent event) override;
     void onEvent(Event event) override;
 
 private:
-    LocalStatisticsListener() = default;
+    LocalStatisticsListener(SharedPtr<LocalStatisticsCatalog> catalog);
     void start();
     void run(const std::stop_token& stopToken);
 
     static constexpr size_t QUEUE_LENGTH = 1024;
 
+    SharedPtr<LocalStatisticsCatalog> catalog;
     folly::MPMCQueue<Event> events{QUEUE_LENGTH};
     folly::Synchronized<std::unordered_map<PipelineId, size_t>> pipelineStatistics;
 
